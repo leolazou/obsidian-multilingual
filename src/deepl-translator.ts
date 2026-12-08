@@ -9,17 +9,19 @@ export class DeepLTranslator extends Translator {
     public async translate(text: string, targetLanguages: string[], sourceLanguage?: string): Promise<TranslationsResult> {
         let result: TranslationsResult = {};
 
-        let params = new URLSearchParams({
-            auth_key: this.settings.apiKeys['DeepL'],
-            text: text,
-            source_lang: sourceLanguage || ''
-        })
+        const apiKey = (this.settings.apiKeys['DeepL'] ?? '').trim();
 
         for (const targetLanguage of targetLanguages) {
-            params.set('target_lang', targetLanguage);
             const response = await requestUrl({
-                url: `${DEEPL_API_URL}?${params.toString()}`,
+                url: DEEPL_API_URL,
                 method: 'POST',
+                contentType: 'application/json',
+                headers: { Authorization: `DeepL-Auth-Key ${apiKey}` },
+                body: JSON.stringify({
+                    text: [text],
+                    target_lang: targetLanguage,
+                    ...(sourceLanguage ? { source_lang: sourceLanguage } : {})
+                }),
                 throw: false
             });
 
